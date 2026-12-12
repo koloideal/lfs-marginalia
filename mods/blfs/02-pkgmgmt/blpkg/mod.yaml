@@ -1,0 +1,9 @@
+name: blpkg
+summary: трекер установленных файлов (find-снапшоты) — манифесты BLFS-пакетов в /var/lib/blpkg
+book: blfs
+stage: "глава 2, Package Management — до первого BLFS-пакета"
+where: chroot
+requires: "root; базовая система LFS (bash, coreutils, findutils)"
+risk: low
+tested:
+  - "LFS 13.1 systemd, образ lfs.img"

@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+# blpkg — минимальный трекер установленных файлов для BLFS-сборок.
+# Метод: снапшот списка файлов до `make install` и после, разница —
+# манифест пакета в /var/lib/blpkg/<имя>.files.
+set -euo pipefail
+
+DB=/var/lib/blpkg
+
+# Пути, исключаемые из снапшотов: виртуальные ФС, сборочные и
+# волатильные деревья, собственная база blpkg.
+EXCLUDES=(
+  /proc /sys /dev /run /mnt /media
+  /tmp /var/tmp /var/log /var/cache
+  /home /root /sources /lost+found
+  "$DB"
+)
+
+die() { echo "blpkg: $*" >&2; exit 1; }
+
+usage() {
+  cat >&2 <<'EOF'
+blpkg — трекер установленных файлов (find-снапшоты до/после установки)
+
+Использование:
+  blpkg begin <имя>          снапшот ФС перед установкой пакета
+  blpkg end <имя>            снапшот после; разница — манифест <имя>.files
+  blpkg list                 список отслеживаемых пакетов
+  blpkg files <имя>          показать манифест пакета
+  blpkg belongs <путь>       какому пакету принадлежит файл
+  blpkg remove <имя>         удалить файлы пакета по манифесту
+    [--dry-run]                показать, что будет удалено
+    [--yes]                    без подтверждения
+  blpkg clean <имя>          сбросить незавершённый снапшот
+
+Пример:
+  blpkg begin pciutils && make install && blpkg end pciutils
+EOF
+  exit 1
+}
+
+need_root() {
+  [ "$(id -u)" -eq 0 ] || die "нужен root"
+}
+
+valid_name() {
+  case "$1" in
+    ""|.*|*/*|*\ *) die "недопустимое имя пакета: '$1'" ;;
+  esac
+}
+
+# find / -xdev по одной ФС корня, без волатильных деревьев.
+snapshot() {
+  local out=$1 arg
+  local args=()
+  for arg in "${EXCLUDES[@]}"; do
+    args+=( -path "$arg" -o )
+  done
+  unset 'args[${#args[@]}-1]'   # убрать хвостовой -o
+  find / -xdev \( "${args[@]}" \) -prune -o -print | LC_ALL=C sort >"$out"
+}
+
+cmd_begin() {
+  local name=$1
+  valid_name "$name"; need_root
+  [ -f "$DB/$name.pre" ] && die "снапшот '$name' не завершён — сначала 'blpkg end $name' или 'blpkg clean $name'"
+  install -d -m 755 "$DB"
+  snapshot "$DB/$name.pre"
+  echo "blpkg: '$name' — снапшот до установки записан ($(wc -l <"$DB/$name.pre") путей). Устанавливайте пакет, затем 'blpkg end $name'."
+}
+
+cmd_end() {
+  local name=$1 pre=$DB/$1.pre post=$DB/$1.post files=$DB/$1.files
+  valid_name "$name"; need_root
+  [ -f "$pre" ] || die "нет снапшота '$name' — сначала 'blpkg begin $name'"
+  snapshot "$post"
+  LC_ALL=C comm -13 "$pre" "$post" >"$files"
+  printf 'name=%s\ndate=%s\nfiles=%s\n' \
+    "$name" "$(date -Is)" "$(wc -l <"$files")" >"$DB/$name.meta"
+  rm -f "$pre" "$post"
+  echo "blpkg: '$name' — манифест записан: $(wc -l <"$files") путей в $files"
+}
+
+cmd_clean() {
+  local name=$1
+  valid_name "$name"; need_root
+  rm -f "$DB/$name.pre" "$DB/$name.post"
+  echo "blpkg: '$name' — незавершённые снапшоты сброшены"
+}
+
+cmd_list() {
+  local m name date files
+  for m in "$DB"/*.meta; do
+    [ -e "$m" ] || { echo "blpkg: отслеживаемых пакетов нет"; return; }
+    name= date= files=
+    . "$m"
+    printf '%-28s %6s  %s\n' "$name" "$files" "$date"
+  done
+}
+
+cmd_files() {
+  local name=$1
+  valid_name "$name"
+  [ -f "$DB/$name.files" ] || die "нет манифеста '$name'"
+  cat "$DB/$name.files"
+}
+
+cmd_belongs() {
+  local path=$1 f
+  [ -n "$path" ] || die "укажите путь: blpkg belongs /usr/bin/foo"
+  for f in "$DB"/*.files; do
+    [ -e "$f" ] || continue
+    grep -qFx "$path" "$f" && basename "$f" .files
+  done
+}
+
+cmd_remove() {
+  local name=$1 dry=0 yes=0
+  shift
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --dry-run) dry=1 ;;
+      --yes) yes=1 ;;
+      *) die "неизвестный флаг: $1" ;;
+    esac
+    shift
+  done
+  valid_name "$name"; need_root
+  local files=$DB/$name.files
+  [ -f "$files" ] || die "нет манифеста '$name'"
+
+  local total
+  total=$(wc -l <"$files")
+  [ "$total" -eq 0 ] && die "манифест '$name' пуст — нечего удалять"
+
+  if [ "$dry" -eq 1 ]; then
+    cat "$files"
+    echo "blpkg: --dry-run: было бы затронуто $total путей" >&2
+    return
+  fi
+  if [ "$yes" -eq 0 ]; then
+    printf 'Удалить %s путей пакета "%s"? [y/N] ' "$total" "$name" >&2
+    local ans; read -r ans
+    [ "$ans" = "y" ] || die "отменено"
+  fi
+
+  # Обратный порядок: сначала файлы, потом директории (rmdir только пустых).
+  # Через временный файл — process substitution требует /dev/fd,
+  # которого может не быть в chroot.
+  local rev="$DB/.rev.$name" path removed=0
+  LC_ALL=C sort -r "$files" >"$rev"
+  while IFS= read -r path; do
+    case "$path" in
+      /|"") continue ;;
+    esac
+    if [ -f "$path" ] || [ -L "$path" ]; then
+      rm -f "$path" && removed=$((removed + 1))
+    elif [ -d "$path" ]; then
+      rmdir --ignore-fail-on-non-empty "$path" 2>/dev/null || true
+    fi
+  done <"$rev"
+
+  rm -f "$rev" "$files" "$DB/$name.meta"
+  echo "blpkg: '$name' — удалено файлов: $removed; манифест закрыт"
+}
+
+[ $# -ge 1 ] || usage
+cmd=$1; shift
+case "$cmd" in
+  begin)   [ $# -eq 1 ] || usage; cmd_begin "$1" ;;
+  end)     [ $# -eq 1 ] || usage; cmd_end "$1" ;;
+  clean)   [ $# -eq 1 ] || usage; cmd_clean "$1" ;;
+  list)    cmd_list ;;
+  files)   [ $# -eq 1 ] || usage; cmd_files "$1" ;;
+  belongs) [ $# -ge 1 ] || usage; cmd_belongs "$1" ;;
+  remove)  [ $# -ge 1 ] || usage; cmd_remove "$@" ;;
+  *)       usage ;;
+esac
