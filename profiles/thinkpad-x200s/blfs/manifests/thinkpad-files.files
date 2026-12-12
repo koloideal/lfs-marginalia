@@ -1,0 +1,3 @@
+/etc/udev/rules.d/40-backlight.rules
+/usr/local/bin/dwm-status
+/usr/local/bin/tpc-bright

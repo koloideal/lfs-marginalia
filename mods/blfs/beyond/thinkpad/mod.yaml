@@ -1,0 +1,9 @@
+name: thinkpad
+summary: железный слой ThinkPad — tp_smapi+hdaps, thinkfan, Fn-яркость, dwm-status
+book: blfs
+stage: "после beyond/userland — на живой X200s перед первым загрузочным прогоном"
+where: chroot
+requires: "xorg-stack + userland, дерево ядра для внешних модулей, /proc в chroot"
+risk: medium
+tested:
+  - "BLFS 13.1, ядро 7.2.10, lfs.img; модули и thinkfan собраны, на железе не прогонялось"

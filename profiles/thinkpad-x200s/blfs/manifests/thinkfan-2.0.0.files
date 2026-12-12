@@ -1,0 +1,14 @@
+/etc/systemd/system/thinkfan.service.d
+/etc/systemd/system/thinkfan.service.d/override.conf
+/etc/thinkfan.yaml
+/usr/lib/systemd/system/thinkfan-sleep.service
+/usr/lib/systemd/system/thinkfan-wakeup.service
+/usr/lib/systemd/system/thinkfan.service
+/usr/sbin/thinkfan
+/usr/share/doc/thinkfan
+/usr/share/doc/thinkfan/COPYING
+/usr/share/doc/thinkfan/README.md
+/usr/share/doc/thinkfan/thinkfan.yaml
+/usr/share/man/man1/thinkfan.1
+/usr/share/man/man5/thinkfan.conf.5
+/usr/share/man/man5/thinkfan.conf.legacy.5

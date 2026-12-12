@@ -18,4 +18,7 @@ else
 	xsetroot -solid "#282828" &
 fi
 
+# статус-строка: батарея | сеть | время (скрипт из мода thinkpad)
+dwm-status &
+
 exec dwm

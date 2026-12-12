@@ -66,6 +66,8 @@ static const char *shotcmd[]  = { "scrot", NULL };
 static const char *volup[]    = { "amixer", "-q", "sset", "Master", "5%+", NULL };
 static const char *voldown[]  = { "amixer", "-q", "sset", "Master", "5%-", NULL };
 static const char *volmute[]  = { "amixer", "-q", "sset", "Master", "toggle", NULL };
+static const char *brtup[]    = { "tpc-bright", "up", NULL };
+static const char *brtdown[]  = { "tpc-bright", "down", NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
@@ -76,6 +78,8 @@ static const Key keys[] = {
 	{ 0,                XF86XK_AudioRaiseVolume, spawn,        {.v = volup } },
 	{ 0,                XF86XK_AudioLowerVolume, spawn,        {.v = voldown } },
 	{ 0,                XF86XK_AudioMute,  spawn,              {.v = volmute } },
+	{ 0,                XF86XK_MonBrightnessUp,   spawn,        {.v = brtup } },
+	{ 0,                XF86XK_MonBrightnessDown, spawn,        {.v = brtdown } },
 	{ MODKEY,                       XK_b,      togglebar,      {0} },
 	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
 	{ MODKEY,                       XK_k,      focusstack,     {.i = -1 } },

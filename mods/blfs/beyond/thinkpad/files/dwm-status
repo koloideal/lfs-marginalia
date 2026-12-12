@@ -1,0 +1,28 @@
+#!/bin/sh
+# dwm-status — статус в бар dwm через xsetroot -name.
+# Батарея | сеть | дата/время. Обновление раз в 30 секунд.
+
+batdev=""
+for d in /sys/class/power_supply/BAT*; do
+	[ -d "$d" ] && { batdev=$d; break; }
+done
+
+while :; do
+	if [ -n "$batdev" ] && [ -r "$batdev/capacity" ]; then
+		bat="$(cat "$batdev/capacity")% $(cat "$batdev/status" 2>/dev/null)"
+	else
+		bat="AC"
+	fi
+
+	net="off"
+	for l in /sys/class/net/*/operstate; do
+		[ "$(cat "$l" 2>/dev/null)" = "up" ] || continue
+		iface=${l%/operstate}; iface=${iface##*/}
+		[ "$iface" = "lo" ] && continue
+		net=$iface
+		break
+	done
+
+	xsetroot -name " ${bat:-?} | ${net:-off} | $(date '+%a %d %b %H:%M') "
+	sleep 30
+done

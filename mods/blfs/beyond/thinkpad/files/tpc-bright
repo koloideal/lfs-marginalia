@@ -1,0 +1,27 @@
+#!/bin/sh
+# tpc-bright up|down — яркость подсветки через /sys/class/backlight.
+# Для обычного юзера требуется write-доступ — даёт 40-backlight.rules
+# (группа video) или запуск от root.
+
+set -eu
+
+b=""
+for cand in /sys/class/backlight/intel_backlight /sys/class/backlight/acpi_video*; do
+	[ -w "$cand/brightness" ] && { b=$cand; break; }
+	[ -e "$cand" ] && [ -z "$b" ] && b=$cand
+done
+[ -n "$b" ] || { echo "tpc-bright: backlight не найден" >&2; exit 1; }
+
+max=$(cat "$b/max_brightness")
+cur=$(cat "$b/brightness")
+step=$(( max / 10 ))
+[ "$step" -lt 1 ] && step=1
+
+case "${1:-}" in
+	up)   new=$(( cur + step )) ;;
+	down) new=$(( cur - step )) ;;
+	*)    echo "использование: tpc-bright up|down" >&2; exit 1 ;;
+esac
+[ "$new" -lt 1 ] && new=1
+[ "$new" -gt "$max" ] && new=$max
+echo "$new" > "$b/brightness"

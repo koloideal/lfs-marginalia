@@ -1,0 +1,5 @@
+/etc/modules-load.d/tp-smapi.conf
+/usr/lib/modules/7.2.10-lfs13.1-kolo/updates
+/usr/lib/modules/7.2.10-lfs13.1-kolo/updates/hdaps.ko
+/usr/lib/modules/7.2.10-lfs13.1-kolo/updates/thinkpad_ec.ko
+/usr/lib/modules/7.2.10-lfs13.1-kolo/updates/tp_smapi.ko

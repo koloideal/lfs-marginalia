@@ -1,0 +1,19 @@
+# Конфиг thinkfan для ThinkPad поколения X200/T400 — через thinkpad_acpi.
+# Работает при thinkpad_acpi.fan_control=1 в cmdline ядра.
+# levels: [уровень вентилятора, нижний порог °C, верхний порог °C]
+
+sensors:
+  - tpacpi: /proc/acpi/ibm/thermal
+
+fans:
+  - tpacpi: /proc/acpi/ibm/fan
+
+levels:
+  - [0, 0, 42]
+  - [1, 40, 47]
+  - [2, 45, 52]
+  - [3, 50, 57]
+  - [4, 55, 62]
+  - [5, 60, 67]
+  - [7, 65, 75]
+  - ["level full-speed", 70, 32767]
