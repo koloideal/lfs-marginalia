@@ -1,0 +1,8 @@
+/usr/bin/llvm-spirv
+/usr/include/LLVMSPIRVLib
+/usr/include/LLVMSPIRVLib/LLVMSPIRVExtensions.inc
+/usr/include/LLVMSPIRVLib/LLVMSPIRVLib.h
+/usr/include/LLVMSPIRVLib/LLVMSPIRVOpts.h
+/usr/lib/libLLVMSPIRVLib.so
+/usr/lib/libLLVMSPIRVLib.so.22.1
+/usr/lib/pkgconfig/LLVMSPIRVLib.pc

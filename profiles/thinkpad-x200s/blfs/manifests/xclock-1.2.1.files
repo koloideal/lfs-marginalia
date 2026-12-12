@@ -1,0 +1,6 @@
+/etc/X11/app-defaults/XClock
+/etc/X11/app-defaults/XClock-ampm
+/etc/X11/app-defaults/XClock-color
+/etc/X11/app-defaults/XClock-grandfather
+/usr/bin/xclock
+/usr/share/man/man1/xclock.1

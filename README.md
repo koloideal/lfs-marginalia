@@ -69,6 +69,7 @@ Linux-система собирается вручную из исходнико
 | Мод | Книга | Этап | Где | Требования | Риск |
 |---|---|---|---|---|---|
 | [blpkg](mods/blfs/02-pkgmgmt/blpkg/) | blfs | глава 2, Package Management — до первого BLFS-пакета | chroot | root; базовая система LFS (bash, coreutils, findutils) | низкий |
+| [xorg-stack](mods/blfs/24-xorg/xorg-stack/) | blfs | глава 24, X Window System — после blpkg, до WM/терминала | chroot | blpkg; meson/ninja/pip в образе; DNS в chroot; ~600МБ скачиваний | средний |
 | [mkimg](mods/lfs/02-host/mkimg/) | lfs | 2 — подготовка хоста: раздел и ФС под сборку в образе | host | sfdisk, losetup, udevadm, mkswap, mkfs.ext4; sudo | средний |
 | [lfs-chroot](mods/lfs/07-chroot/lfs-chroot/) | lfs | 7.4 и далее при каждом входе | host | сборка в raw-образе через loop; bash, util-linux, udevadm, sudo | низкий |
 | [networkd-wait-any](mods/lfs/09-config/networkd-wait-any/) | lfs | 9 — настройка сети, или на установленной системе | chroot | systemd-networkd, networkd-wait-online enabled, systemd v247+ | низкий |

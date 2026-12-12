@@ -1,0 +1,9 @@
+name: xorg-stack
+summary: сборка главы 24 BLFS одним идемпотентным скриптом — 118 пакетов Xorg-стека под blpkg
+book: blfs
+stage: "глава 24, X Window System — после blpkg, до WM/терминала"
+where: chroot
+requires: "blpkg; meson/ninja/pip в образе; DNS в chroot; ~600МБ скачиваний"
+risk: medium
+tested:
+  - "BLFS 13.1, lfs.img на хосте Arch; startx в QEMU (virtio-vga)"
