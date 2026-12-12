@@ -1,0 +1,6 @@
+# Фрагмент в конец ~/.bash_profile — автостарт X на tty1.
+# Логин в tty → startx → ~/.xinitrc → dwm.
+
+if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
+	exec startx
+fi

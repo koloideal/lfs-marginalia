@@ -1,0 +1,9 @@
+name: userland
+summary: пользовательский слой на Xorg — dwm/st/dmenu/slock в gruvbox + feh/scrot/tmux/htop/alsa/ranger/fzf
+book: blfs
+stage: "после 24-xorg/xorg-stack — настольный софт до первого startx"
+where: chroot
+requires: "blpkg, xorg-stack; nobody/nogroup для slock; ~50МБ скачиваний"
+risk: low
+tested:
+  - "BLFS 13.1, lfs.img; dwm+st gruvbox проверены в QEMU скриншотом"
