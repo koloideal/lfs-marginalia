@@ -1,0 +1,9 @@
+name: mkimg
+summary: создание raw-образа lfs.img — файл, MBR-разметка, swap + ext4
+book: lfs
+stage: "2 — подготовка хоста: раздел и ФС под сборку в образе"
+where: host
+requires: "sfdisk, losetup, udevadm, mkswap, mkfs.ext4; sudo"
+risk: medium
+tested:
+  - "host Arch Linux; образ 24G: swap 2G + ext4 22G (LFS 13.1)"

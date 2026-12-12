@@ -1,0 +1,9 @@
+name: qemu-check
+summary: smoke-test образа в QEMU (-snapshot) — загрузка, ssh, состояние системы
+book: lfs
+stage: "после сборки — проверка образа до деплоя на железо"
+where: host
+requires: "qemu-system-x86_64; ssh-ключ root внутри образа; порт $PORT свободен"
+risk: low
+tested:
+  - "host Arch Linux, QEMU 11.1; образ lfs.img (LFS 13.1, virtio + e1000e)"
