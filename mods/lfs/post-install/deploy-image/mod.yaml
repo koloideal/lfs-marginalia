@@ -1,0 +1,9 @@
+name: deploy-image
+summary: заливка raw-образа на диск таргета по ssh (zstd | dd) с расширением раздела
+book: lfs
+stage: "после сборки — развёртывание и обновления"
+where: host
+requires: "root-доступ по ssh-ключу; zstd на обеих сторонах; sfdisk/partx/resize2fs на таргете"
+risk: high
+tested:
+  - "host Arch Linux → target ThinkPad X200s (LFS 13.1 systemd, /dev/sda)"

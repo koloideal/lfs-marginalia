@@ -1,0 +1,9 @@
+name: networkd-wait-any
+summary: networkd-wait-online с --any — boot не падает в degraded из-за медленного wlan
+book: lfs
+stage: "9 — настройка сети, или на установленной системе"
+where: chroot
+requires: "systemd-networkd, networkd-wait-online enabled, systemd v247+"
+risk: low
+tested:
+  - "LFS 13.1 systemd, ThinkPad X200s (enp0s25 + wlp3s0)"

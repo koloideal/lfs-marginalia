@@ -69,8 +69,10 @@ Linux-система собирается вручную из исходнико
 | Мод | Книга | Этап | Где | Требования | Риск |
 |---|---|---|---|---|---|
 | [lfs-chroot](mods/lfs/07-chroot/lfs-chroot/) | lfs | 7.4 и далее при каждом входе | host | сборка в raw-образе через loop; bash, util-linux, udevadm, sudo | низкий |
+| [networkd-wait-any](mods/lfs/09-config/networkd-wait-any/) | lfs | 9 — настройка сети, или на установленной системе | chroot | systemd-networkd, networkd-wait-online enabled, systemd v247+ | низкий |
 | [custom-boot-logo](mods/lfs/10-kernel/custom-boot-logo/) | lfs | 10.4 — сборка ядра | chroot | CONFIG_LOGO=y, CONFIG_LOGO_LINUX_CLUT224=y; python3 — только для генерации | низкий |
 | [fbcon-logo-right](mods/lfs/10-kernel/fbcon-logo-right/) | lfs | 10.4 — сборка ядра | chroot | CONFIG_LOGO=y, CONFIG_FRAMEBUFFER_CONSOLE=y, один CONFIG_LOGO_*=y | низкий |
+| [deploy-image](mods/lfs/post-install/deploy-image/) | lfs | после сборки — развёртывание и обновления | host | root-доступ по ssh-ключу; zstd на обеих сторонах; sfdisk/partx/resize2fs на таргете | высокий |
 
 ## Как пользоваться модом
 
