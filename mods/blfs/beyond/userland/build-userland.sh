@@ -156,6 +156,17 @@ if ! installed neofetch-7.1.0; then
   rm -rf "$d"
 fi
 
+fetch https://github.com/areofyl/fetch/archive/refs/heads/main.tar.gz
+if ! installed fetch-3.0.0; then
+  step "fetch-3.0.0 (3D ASCII лого + sysinfo)"
+  d=$(extract main.tar.gz)
+  blpkg begin fetch-3.0.0
+  ( cd "$d"/fetch-main && make CC=cc && make PREFIX=/usr/local install ) \
+    || die "fetch"
+  blpkg end fetch-3.0.0
+  rm -rf "$d"
+fi
+
 ################## 6. fontconfig: разрешить bitmap (terminus OTB) ###########
 
 if [ -e /etc/fonts/conf.d/70-no-bitmaps-except-emoji.conf ] || \

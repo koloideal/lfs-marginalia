@@ -62,6 +62,7 @@ neofetch, scrot, alsa-utils) — установлен и работает, см.
 | `90-quiet-console.conf` | `/etc/sysctl.d/90-quiet-console.conf` | `kernel.printk=3 4 1 3` — ядро не спамит сообщениями уровня info в консоль поверх ввода логина |
 | `wallpaper.png` | `~/.wallpaper` | тёмный gruvbox-фон 1280x800 с текстурой; без него xinitrc зальёт экран `xsetroot` |
 | `bash_profile.d-startx` | `~/.bash_profile.d/startx` | автостарт X при логине на tty1 |
+| `fetch-logo.txt` | `~/.config/fetch/logo.txt` | ASCII-пингвин для fetch — плотность символов задаёт высоту 3D-рельефа |
 
 Установка пользовательского слоя вручную (система LFS — нет logind,
 всё делается группами и конфигами):
