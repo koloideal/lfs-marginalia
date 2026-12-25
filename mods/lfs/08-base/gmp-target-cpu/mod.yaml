@@ -1,0 +1,9 @@
+name: gmp-target-cpu
+summary: пересборка gmp под CPU слабее сборочного хоста — configure gmp сам целится в -march хоста, итоговая libgmp падает с SIGILL на старом железе
+book: lfs
+stage: "8 — пакет gmp в базовой системе, или постфактум на готовой"
+where: chroot
+requires: "исходники gmp в /sources; GCC <15 не нужен -std=gnu17"
+risk: low
+tested:
+  - "LFS 13.1, gmp 6.3.0, хост Ryzen → таргет Core 2 Duo L9300 (X200s)"

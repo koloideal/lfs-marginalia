@@ -50,13 +50,35 @@ cmake + SPIRV-цепочка (тянутся Mesa), pciutils/usbutils.
 На живой машине: `git`, `curl`, `rsync`, `iwd`, Xorg. В образе: `git`,
 `curl`, `rsync` — по-прежнему нет; Xorg-стек собран полностью.
 Пользовательский слой (dwm, st, feh, slock, ranger, tmux, htop, fzf,
-neofetch, scrot, alsa-utils) — следующая фаза, см. `stack.md`.
+neofetch, scrot, alsa-utils) — установлен и работает, см. `stack.md`.
 
 ## Конфиги этого слоя
 
-Пока только документация состояния. Машинно-зависимые BLFS-конфиги
-(wpa_supplicant.conf и т.п.) будут лежать здесь же — с содержимым,
-которое надо переписывать под свою сеть.
+| Файл | Куда ставится | Зачем |
+|---|---|---|
+| `xinitrc` | `~/.xinitrc` | старт X: обои через feh, статус-строка, `xset s off; xset -dpms` (на демо-машине гаснущий экран выглядит как смерть), запуск dwm |
+| `Xresources` | `~/.Xresources` | цвета st/xterm в gruvbox |
+| `vconsole.conf` | `/etc/vconsole.conf` | `FONT=ter-u16n` — terminus в tty |
+| `90-quiet-console.conf` | `/etc/sysctl.d/90-quiet-console.conf` | `kernel.printk=3 4 1 3` — ядро не спамит сообщениями уровня info в консоль поверх ввода логина |
+| `wallpaper.png` | `~/.wallpaper` | тёмный gruvbox-фон 1280x800 с текстурой; без него xinitrc зальёт экран `xsetroot` |
+| `bash_profile.d-startx` | `~/.bash_profile.d/startx` | автостарт X при логине на tty1 |
+
+Установка пользовательского слоя вручную (система LFS — нет logind,
+всё делается группами и конфигами):
+
+```bash
+usermod -aG video,input kolo    # яркость и ввод в X — без input клавиатура мертва
+for f in /usr/share/kbd/consolefonts/ter-*.psf.gz; do
+  ln -sf "$f" /usr/share/consolefonts/   # kbd ищет PSF здесь, а не в kbd/
+done
+install -Dm644 90-quiet-console.conf /etc/sysctl.d/90-quiet-console.conf
+install -Dm644 wallpaper.png /home/kolo/.wallpaper
+install -Dm644 xinitrc /home/kolo/.xinitrc
+install -Dm644 Xresources /home/kolo/.Xresources
+chown kolo:kolo /home/kolo/.wallpaper /home/kolo/.xinitrc /home/kolo/.Xresources
+```
+
+`wpa_supplicant.conf` в репозиторий не кладётся — там PSK.
 
 ## Заметки
 

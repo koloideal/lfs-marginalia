@@ -87,6 +87,19 @@ ls /usr/lib/dri/                           # crocus_dri.so, swrast_dri.so
 - **xorg-server**: без libtirpc обязателен `-D secure-rpc=false`.
   `-D suid_wrapper=true` — иначе `startx` от обычного юзера не поднимет
   сервер (PAM в LFS нет, logind-сессии на tty-логине не создаётся).
+- **Группа `input` — обязательна**: по той же причине отсутствия
+  logind-сессии ACL на `/dev/input/event*` не выставляются — устройства
+  остаются `root:input` с 0660, и Xorg от юзера не может их открыть
+  (`Permission denied` в логе, клавиатура и мышь в X мертвы). Лечится
+  добавлением юзера в группу input: `usermod -aG input kolo` — вступает
+  в силу со следующего логина. На десктопных дистрибутивах это делает
+  systemd-logind, здесь — руками.
+- **terminus-font и kbd ищут шрифты в разных местах**: kbd
+  (`setfont`/`systemd-vconsole-setup`) смотрит в `/usr/share/consolefonts/`,
+  а terminus-font ставит свои PSF в `/usr/share/kbd/consolefonts/` — юнит
+  vconsole-setup падает с `Can't open file ter-u16n`, система уходит в
+  `degraded`. Лечится ссылками:
+  `for f in /usr/share/kbd/consolefonts/ter-*.psf.gz; do ln -sf "$f" /usr/share/consolefonts/; done`
 - **libinput**: обязательны `-D debug-gui=false -D tests=false
   -D libwacom=false -D udev-dir=/usr/lib/udev`, иначе meson тянет GTK3.
 - **luit** собирается до `xterm` — xterm без него не собирается.

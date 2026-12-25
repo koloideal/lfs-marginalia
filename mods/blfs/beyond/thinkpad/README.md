@@ -60,7 +60,12 @@ tpc-bright +                                     # яркость вверх
   `thinkpad_acpi/temp1`). Под другую машину — свои температурные ступени
   и пути hwmon.
 - `40-backlight.rules` даёт группе `video` запись в
-  `intel_backlight/brightness` → `tpc-bright` работает от юзера без sudo;
+  `intel_backlight/brightness` → `tpc-bright` работает от юзера без sudo.
+  На X200s драйвер `intel_backlight` не поднимается (i915 на GMA 4500
+  отдаёт подсветку acpi) — устройство называется `acpi_video0`; правило
+  матчится по `SUBSYSTEM=="backlight"` без привязки к имени, а
+  `tpc-bright` сам находит единственное устройство в sysfs, так что оба
+  варианта покрыты. Главное — юзер в группе `video`;
   dwm-клавиши `XF86MonBrightnessUp/Down` уже завязаны на него в
   `userland/configs/dwm-config.h`.
 - `dwm-status` — цикл `xsetroot -name` с батареей/сетью/временем;
