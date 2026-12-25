@@ -167,6 +167,20 @@ if ! installed fetch-3.0.0; then
   rm -rf "$d"
 fi
 
+fetch https://github.com/pavelc4/rfxh/archive/refs/heads/main.tar.gz
+if ! installed rfxh-main; then
+  step "rfxh (C++20, 3D ASCII fetch; требует clang 18+ — тот, что для Mesa)"
+  d=$(extract main.tar.gz)
+  blpkg begin rfxh-main
+  ( cd "$d"/rfxh-main && \
+      CC=clang CXX=clang++ cmake -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release && \
+      cmake --build build && \
+      install -m755 build/rfxh /usr/local/bin/rfxh ) || die "rfxh"
+  blpkg end rfxh-main
+  rm -rf "$d"
+fi
+
 ################## 6. fontconfig: разрешить bitmap (terminus OTB) ###########
 
 if [ -e /etc/fonts/conf.d/70-no-bitmaps-except-emoji.conf ] || \
