@@ -75,6 +75,18 @@ mpfr 4.2.2 заразился тем же путём, но механика др
 - mpc и isl не страдают — mpc проверен нулём инструкций, это чистый C
   без автодетекта.
 
+## libffi — третья жертва, без самодетекта
+
+libffi тоже собралась с host-инструкциями (41 шт.) — при том, что её
+configure CPU сам не ищет. Симптом точечный: сам python работает, но
+`import ctypes` падает с SIGILL (rc=132) — тянет libffi. Лечение —
+пересборка с явным generic-мархом, полагаться на configure нельзя:
+
+```bash
+CFLAGS="-O2 -march=x86-64 -mtune=generic" CXXFLAGS="-O2 -march=x86-64 -mtune=generic" \
+  ./configure --prefix=/usr --disable-static --with-gcc-arch=x86-64
+```
+
 ## Заметки
 
 - **Не оставляйте бэкапы библиотек в `/usr/lib` с «либовым» именем**:
@@ -86,5 +98,12 @@ mpfr 4.2.2 заразился тем же путём, но механика др
   повторять не нужно, если не переезжаете на новую версию gmp.
 - Признак болезни на машине: `expr 1 + 1` падает с rc=132, а в
   `journalctl`/`dmesg` — `traps: ... invalid opcode in libgmp.so.10`.
+- **Не все BMI-инструкции в библиотеках — заражение.** libcrypto, libc,
+  libmvec, libzstd содержат их легально: runtime-dispatch (ifunc,
+  OPENSSL_ia32cap) выполняет их только на процессорах с поддержкой.
+  Критерий — эмпирика: падает или нет. Аудит этой системы (239 .so):
+  заражены были ровно gmp, mpfr, libffi — всё остальное честный dispatch.
+  Скрипт грубой проверки: objdump -d + grep по мнемоникам
+  blsr/blsi/blsmsk/andn/bextr/mulx/shlx/shrx/sarx/bzhi.
 - Другие пакеты LFS/BLFS так себя не ведут: почти все используют generic
   `-march=x86-64`, а openssl/libjpeg-turbo имеют честный runtime-dispatch.
