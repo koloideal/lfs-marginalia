@@ -1,0 +1,9 @@
+name: etc-profile-path
+summary: PATH с /usr/local и подхват profile.d в /etc/profile — без этого софт из /usr/local «не находится» в login-сессиях, а программы, зовущие другие программы, падают молча
+book: lfs
+stage: "9 — настройка системы"
+where: chroot или живая система
+requires: нет
+risk: low
+tested:
+  - "LFS 13.1-systemd, ThinkPad X200s"

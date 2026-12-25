@@ -75,6 +75,7 @@ Linux-система собирается вручную из исходнико
 | [mkimg](mods/lfs/02-host/mkimg/) | lfs | 2 — подготовка хоста: раздел и ФС под сборку в образе | host | sfdisk, losetup, udevadm, mkswap, mkfs.ext4; sudo | средний |
 | [lfs-chroot](mods/lfs/07-chroot/lfs-chroot/) | lfs | 7.4 и далее при каждом входе | host | сборка в raw-образе через loop; bash, util-linux, udevadm, sudo | низкий |
 | [gmp-target-cpu](mods/lfs/08-base/gmp-target-cpu/) | lfs | 8 — пакет gmp в базовой системе, или постфактум на готовой | chroot | исходники gmp в /sources; GCC <15 не нужен -std=gnu17 | низкий |
+| [etc-profile-path](mods/lfs/09-config/etc-profile-path/) | lfs | 9 — настройка системы | chroot или живая система | нет | низкий |
 | [networkd-wait-any](mods/lfs/09-config/networkd-wait-any/) | lfs | 9 — настройка сети, или на установленной системе | chroot | systemd-networkd, networkd-wait-online enabled, systemd v247+ | низкий |
 | [custom-boot-logo](mods/lfs/10-kernel/custom-boot-logo/) | lfs | 10.4 — сборка ядра | chroot | CONFIG_LOGO=y, CONFIG_LOGO_LINUX_CLUT224=y; python3 — только для генерации | низкий |
 | [fbcon-logo-right](mods/lfs/10-kernel/fbcon-logo-right/) | lfs | 10.4 — сборка ядра | chroot | CONFIG_LOGO=y, CONFIG_FRAMEBUFFER_CONSOLE=y, один CONFIG_LOGO_*=y | низкий |

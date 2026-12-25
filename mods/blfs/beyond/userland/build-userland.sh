@@ -181,6 +181,20 @@ if ! installed rfxh-main; then
   rm -rf "$d"
 fi
 
+fetch https://github.com/fastfetch-cli/fastfetch/archive/refs/tags/2.73.1.tar.gz
+if ! installed fastfetch-2.73.1; then
+  step "fastfetch-2.73.1 (547 лого для fetch/rfxh)"
+  d=$(extract 2.73.1.tar.gz)
+  blpkg begin fastfetch-2.73.1
+  ( cd "$d"/fastfetch-2.73.1 && \
+      cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr/local -DBUILD_TESTS=OFF && \
+      cmake --build build && \
+      cmake --install build ) || die "fastfetch"
+  blpkg end fastfetch-2.73.1
+  rm -rf "$d"
+fi
+
 ################## 6. fontconfig: разрешить bitmap (terminus OTB) ###########
 
 if [ -e /etc/fonts/conf.d/70-no-bitmaps-except-emoji.conf ] || \
