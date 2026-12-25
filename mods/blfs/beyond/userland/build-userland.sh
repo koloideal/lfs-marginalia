@@ -171,6 +171,7 @@ fetch https://github.com/pavelc4/rfxh/archive/refs/heads/main.tar.gz
 if ! installed rfxh-main; then
   step "rfxh (C++20, 3D ASCII fetch; требует clang 18+ — тот, что для Mesa)"
   d=$(extract main.tar.gz)
+  patch -d "$d"/rfxh-main -p1 < "$CONF/rfxh-center.patch" || die "rfxh patch"
   blpkg begin rfxh-main
   ( cd "$d"/rfxh-main && \
       CC=clang CXX=clang++ cmake -B build -G Ninja \

@@ -1,0 +1,122 @@
+diff -ruN a/src/config/cli.cpp b/src/config/cli.cpp
+--- a/src/config/cli.cpp	2026-12-26 00:12:07.956771241 +0300
++++ b/src/config/cli.cpp	2026-12-26 00:12:07.977304246 +0300
+@@ -24,6 +24,7 @@
+         "  --shading-chars <str>     Custom shading ramp (UTF-8)\n"
+         "  --fps                     Show FPS counter\n"
+         "  --unlimited               No frame cap (render as fast as possible)\n"
++        "  --center                  Center output horizontally and vertically\n"
+         "  -h, --help                Show this help\n\n"
+         "Controls (while running):\n"
+         "  drag mouse / arrows / WASD  rotate logo\n"
+@@ -43,7 +44,7 @@
+     ActionFn action;
+ };
+ 
+-static constexpr std::array<CliRule, 14> CLI_RULES = {{
++static constexpr std::array<CliRule, 15> CLI_RULES = {{
+     {"--help",          "-h", false, [](CliOptions&, const char*) { print_help(); std::exit(0); }},
+     {"--logo",          "-l", true,  [](CliOptions& o, const char* v) { o.logo_name = v; }},
+     {"--rotate-x",   nullptr, false, [](CliOptions& o, const char*) { o.rotate_x = true; o.rotate_y = false; }},
+@@ -57,6 +58,7 @@
+     {"--fps",        nullptr, false, [](CliOptions& o, const char*) { o.show_fps = true; }},
+     {"--unlimited",  nullptr, false, [](CliOptions& o, const char*) { o.unlimited = true; }},
+     {"--shading-chars", nullptr, true, [](CliOptions& o, const char* v) { o.shading_chars = v; }},
++    {"--center",     nullptr, false, [](CliOptions& o, const char*) { o.center = true; }},
+     {"--size",       nullptr, true,  [](CliOptions& o, const char* v) {
+         o.size_scale = std::atof(v);
+         if (o.size_scale < 0.5f) o.size_scale = 0.5f;
+diff -ruN a/src/config/cli.hpp b/src/config/cli.hpp
+--- a/src/config/cli.hpp	2026-12-26 00:12:07.956791775 +0300
++++ b/src/config/cli.hpp	2026-12-26 00:12:07.977285108 +0300
+@@ -18,6 +18,7 @@
+     bool infinite     = false;
+     bool show_fps     = false;
+     bool unlimited    = false;
++    bool center       = false;
+ };
+ 
+ CliOptions parse_cli(int argc, char** argv);
+diff -ruN a/src/engine/app.cpp b/src/engine/app.cpp
+--- a/src/engine/app.cpp	2026-12-26 00:12:07.956905901 +0300
++++ b/src/engine/app.cpp	2026-12-26 00:12:07.977169795 +0300
+@@ -398,18 +398,32 @@
+ 
+         // Hide info if it no longer fits (avoid line-wrap breaking the anim)
+         int info_count = fetch_line_count_;
++        int info_w = 0;
++        for (int i = 0; i < fetch_line_count_; i++)
++            info_w = std::max(info_w, visible_len(fetch_lines_[i].data()));
+         if (opts.show_info && info_count > 0) {
+-            int info_w = 0;
+-            for (int i = 0; i < fetch_line_count_; i++)
+-                info_w = std::max(info_w, visible_len(fetch_lines_[i].data()));
+             int cols = platform::terminal_cols();
+             if (cols > 0 && render_width_ + render::kGap + info_w + 1 > cols)
+                 info_count = 0;
+         }
+ 
++        // Centering: pad the whole content block horizontally and vertically
++        int pad_left = 0, pad_top = 0;
++        if (opts.center) {
++            int cols = platform::terminal_cols();
++            int rows = platform::terminal_rows();
++            int content_w = render_width_ + (info_count > 0 ? render::kGap + info_w : 0);
++            if (cols > content_w) pad_left = (cols - content_w) / 2;
++            int content_h = render_height_;
++            if (info_count > 0 && fetch_start_ + info_count > content_h)
++                content_h = fetch_start_ + info_count;
++            if (rows > content_h) pad_top = (rows - content_h) / 2;
++        }
++
+         // Render to stdout
+         render::render_frame(render_, render_height_, render_width_, fetch_lines_, info_count,
+-                             fetch_start_, logo_, color_inner_, color_outer_, opts.use_color);
++                             fetch_start_, logo_, color_inner_, color_outer_, opts.use_color,
++                             pad_left, pad_top);
+ 
+         if (opts.show_fps) {
+             auto now = std::chrono::steady_clock::now();
+diff -ruN a/src/render/output.cpp b/src/render/output.cpp
+--- a/src/render/output.cpp	2026-12-26 00:12:07.966290129 +0300
++++ b/src/render/output.cpp	2026-12-26 00:12:07.967895223 +0300
+@@ -15,7 +15,7 @@
+                   const gather::FetchLines& fetch_lines, int fetch_line_count,
+                   int fetch_start, const logo::Logo& logo,
+                   const std::string& color_inner, const std::string& color_outer,
+-                  bool use_color) {
++                  bool use_color, int pad_left, int pad_top) {
+ 
+     if (render_width < 1) render_width = 1;
+     if (render_width > kFrameWidth) render_width = kFrameWidth;
+@@ -27,6 +27,11 @@
+ 
+     buf += "\033[H";
+ 
++    for (int pi = 0; pi < pad_top; pi++)
++        buf += '\n';
++
++    const std::string leftpad(pad_left > 0 ? pad_left : 0, ' ');
++
+     const char reset_seq[] = "\033[0m";
+     const char clr_seq[]   = "\033[K";
+ 
+@@ -35,6 +40,7 @@
+     int ansi_len[128]{};
+ 
+     for (int i = 0; i < render_height; i++) {
++        buf += leftpad;
+         if (!use_color) {
+             for (int j = 0; j < render_width; j++) {
+                 int ci = eng.shade_idx[i][j];
+diff -ruN a/src/render/render.hpp b/src/render/render.hpp
+--- a/src/render/render.hpp	2026-12-26 00:12:07.966341115 +0300
++++ b/src/render/render.hpp	2026-12-26 00:12:07.967839348 +0300
+@@ -38,6 +38,6 @@
+                   const gather::FetchLines& fetch_lines, int fetch_line_count,
+                   int fetch_start, const logo::Logo& logo,
+                   const std::string& color_inner, const std::string& color_outer,
+-                  bool use_color);
++                  bool use_color, int pad_left = 0, int pad_top = 0);
+ 
+ } // namespace rfxh::render
